@@ -1,6 +1,7 @@
 
 import pyfiglet
 from termcolor import colored
+from Data import InventoryStorageError, save_products
 
 
 
@@ -35,6 +36,7 @@ def remove_item(remove):
                             continue
                         else:
                             remove.pop(search_cat)
+                            save_products(remove)
                             for key,value in remove.items():
                                 print(f"\n Updated Data: {key,value}")
                                 print(f"---------------- The Category {search_cat} Is Removed Sussesfully ✅--------------------")
@@ -59,8 +61,9 @@ def remove_item(remove):
                             for item in remove[search_cat]:
                                 if item["TID"] == Product_tid:
                                     remove[search_cat].remove(item)
+                                    save_products(remove)
                                     print(f"\n Category Updated:-{remove[search_cat]}\n")
-                                    print(f"The Product- [{item["Product_Name"]}]"" is Removed Successfully ✅")
+                                    print(f"The Product- [{item['Product_Name']}] is Removed Successfully ✅")
                                         
                                     found=True
                                     break 
@@ -76,6 +79,8 @@ def remove_item(remove):
                     print("------Wrong Operation❌-------")
         except  (ValueError,TypeError) as error :  
             print(f"-----------------Error:-{error}---Enter Correct Data..🚫.---------------")
+        except InventoryStorageError as error:
+            print(f"Inventory was changed in memory but could not be saved: {error}")
             
         except (KeyboardInterrupt,EOFError):
             print("-----------------You Press the Force Exit Key The program is closing🔄.....---------------")

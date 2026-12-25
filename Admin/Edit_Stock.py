@@ -3,6 +3,7 @@
 import pyfiglet
 from termcolor import colored                 
 from Data import all_products
+from Data import InventoryStorageError, save_products
 from Positive_V_F import positive_price_value
 from Positive_V_F import positive_stock_value
 # -----------------------------------------
@@ -52,6 +53,7 @@ def edit(data):
                                     check_availability=next((k for k in data if k.casefold()== updated_cat.casefold()),None)  
                                     if check_availability is  None:
                                         data[updated_cat]=data.pop(valid)
+                                        save_products(data)
                                         print(f"\n{data.keys()}\n------Operation is successful----\n")
                                         break    
                                     else:   
@@ -111,6 +113,7 @@ def edit(data):
                                                             print("----------Enter Correct Value-----------")
                                                         else:    
                                                             validate_chose_product[check_pn]=new_pn
+                                                            save_products(data)
                                                             print("The Value is Updated Successfully...","\n",validate_chose_product)
                                                     else:
                                                         print("-----------------Section is not available--------------")    
@@ -123,6 +126,7 @@ def edit(data):
                                                             print("\n------------Enter Correct Price---------\n")
                                                         else:
                                                             validate_chose_product[check_pp]=new_pp
+                                                            save_products(data)
                                                             print("\n---------------------The Value is Updated Successfully---------------","\n",validate_chose_product)
                                                 elif customize_q_q == "C":
                                                     pc="Color"
@@ -134,6 +138,7 @@ def edit(data):
                                                             print("\n----------Enter Correct Value-----------\n")
                                                         else:    
                                                             validate_chose_product[check_pc]=Colors
+                                                            save_products(data)
                                                             print("The Value is Updated Successfully...","\n",validate_chose_product)
                                                     else:
                                                         print("\n-----------------Section is not available--------------\n")                                          
@@ -147,6 +152,7 @@ def edit(data):
                                                             print("\n----------Enter Correct Value-----------\n")
                                                         else:    
                                                             validate_chose_product[check_pts]=Npts
+                                                            save_products(data)
                                                             print("The Value is Updated Successfully...","\n",validate_chose_product)
                                                     else:
                                                         print("\n-----------------Section is not available--------------\n")                                           
@@ -159,6 +165,7 @@ def edit(data):
                                                             print("\n------------Enter Correct Price---------\n")
                                                         else:
                                                             validate_chose_product[check_psq]=new_psq
+                                                            save_products(data)
                                                             print(f"\n{validate_chose_product}\n")
                                                             print("\n---------------------The Value is Updated Successfully---------------\n")                                                          
                                                 else:
@@ -173,6 +180,8 @@ def edit(data):
                             
         except (EOFError,KeyboardInterrupt) :
             print("\n-----Instant Closed Key is Pressed Enter Write Key to Closed Application-----------\n")        
+        except InventoryStorageError as error:
+            print(f"Product changes are in memory but could not be saved: {error}")
     
     
     

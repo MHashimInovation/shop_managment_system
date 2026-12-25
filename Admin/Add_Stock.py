@@ -2,6 +2,7 @@ import pyfiglet
 from termcolor import colored
 from Positive_V_F import positive_price_value 
 from Positive_V_F import positive_stock_value
+from Data import InventoryStorageError, save_products
 
 def Add_Items(store):
     show= pyfiglet.figlet_format("Add Section",font="small",)
@@ -66,19 +67,33 @@ def Add_Items(store):
                                         "Color":colors,
                                         "Type": type_p ,
                                         "Stock_Quantity":p_quantity}                               
-                                            # Check whether the category already exists                            
-                                            # Compare all product details, excluding TID
-                                            for existing in store[search_cat]:
-                                                existing_details = { key: value for key, value in existing.items() if key != "TID"}
-                                                if existing_details == spcasifaction:
-                                                    print("----------❌ Product already exists!--------------")
-                                                    break
-                                                else:
-                                                # Generate next ID within this category
-                                                    next_tid = max((item["TID"] for item in store[search_cat] ), default=0 ) + 1
-                                                    print(store[search_cat].append({"TID":next_tid,**spcasifaction}))
-                                                    print(f"\n------------Product is Store Successfully--------------\n{main}")
-                                                    break
+                                            existing_product = next(
+                                                (
+                                                    item
+                                                    for item in store[search_cat]
+                                                    if {
+                                                        key: value
+                                                        for key, value in item.items()
+                                                        if key != "TID"
+                                                    }
+                                                    == spcasifaction
+                                                ),
+                                                None,
+                                            )
+                                            if existing_product is not None:
+                                                print("----------❌ Product already exists!--------------")
+                                            else:
+                                                next_tid = max(
+                                                    (item["TID"] for item in store[search_cat]),
+                                                    default=0,
+                                                ) + 1
+                                                store[search_cat].append(
+                                                    {"TID": next_tid, **spcasifaction}
+                                                )
+                                                save_products(store)
+                                                print(
+                                                    f"\n------------Product is Store Successfully--------------\n{main}"
+                                                )
                                         else:
                                             print("-------------Category Not Found---------")            
                                             continue
@@ -97,7 +112,11 @@ def Add_Items(store):
                                                 print("---------Error:-Enter Category Name Validly---------")
                                                 
                                             else:    
-                                                if New_category in store:
+                                                if any(
+                                                    category.casefold()
+                                                    == New_category.casefold()
+                                                    for category in store
+                                                ):
                                                     print("---------This Category is Already Exists--------------") 
                                                     break
                                                    
@@ -134,6 +153,7 @@ def Add_Items(store):
                                                 new_product_spcasifaction["TID"] = 1
                                                 
                                                 store[New_category] = [new_product_spcasifaction]
+                                                save_products(store)
                                                 print("------------✅ New category and product added!---------")
                                                 print("\n--------Updated Store:------")
                                                 print(store[New_category])
@@ -150,6 +170,8 @@ def Add_Items(store):
                                 print(colored("------------Chose Given Option-----------","red"))         
                     except (ValueError,TypeError) :
                         print(colored("---------Chose Option (A/B)..............","red"))                 
+                    except InventoryStorageError as error:
+                        print(colored(f"Inventory was changed in memory but could not be saved: {error}", "red"))
             # -----------------------------------------------------------------------------
             elif Option == 0 :
                 print(colored("--------------The Program is Closed by User😊-------------","light_blue"))

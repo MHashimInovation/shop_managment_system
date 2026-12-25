@@ -1,28 +1,30 @@
 
 
+import math
+
 
 def positive_price_value(message):
     while True:
         try:
             number=float(input(message))
-            if number <=0:
-                print("------------The Value Should be Positive Int------------")
+            if not math.isfinite(number) or number <= 0:
+                print("------------The Value Must Be a Finite Number Greater Than Zero------------")
                 continue
             return number
         except ValueError:
-            print("--------Enter Float Int Values Only -----------") 
+            print("--------Enter a Valid Price -----------")
             
 # -------------------------------------------------------------------------------------------
 def positive_stock_value(display_message):
     while True:
         try:
-            num=float(input(display_message))
-            if num <=0:
-                print("------------The Value Should be Positive Int------------")
+            num=int(input(display_message))
+            if num < 0:
+                print("------------The Value Must Be a Non-negative Whole Number------------")
                 continue
             return num
         except ValueError:
-            print("--------Enter whole numbers -----------")                        
+            print("--------Enter a Whole Number -----------")
                 
                 
 # -------------------------------------------------------------------------------------------------------          
